@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glassfault</title>
+    <link rel="stylesheet" href="css/game.css" />
+  </head>
+  <body>
+    <div id="stage" class="menu">
+      <div id="menu">
+        <div class="menu-card">
+          <h1>Glassfault</h1>
+          <p class="lede">Ten faults. Win one, and the next shelf opens.</p>
+          <div id="level-list"></div>
+          <p class="menu-hint">Arrows or A/D move · Hold Space, W, or Up to change shelves · Down or S drops · 1–4 cards · F deploy · J jab</p>
+        </div>
+      </div>
+      <canvas id="view" width="960" height="540"></canvas>
+      <div id="hud">
+        <div id="top">
+          <div id="hearts" aria-label="Hearts"></div>
+          <div id="title-block">
+            <h1>Glassfault</h1>
+            <p id="level-name"></p>
+            <p id="clock">0:00</p>
+            <p id="boss-line" hidden></p>
+            <p id="surge" hidden>Fault surge</p>
+          </div>
+          <div id="meters">
+            <div class="meter-row">
+              <span class="meter-label">Ember</span>
+              <div class="bar" aria-hidden="true"><div id="ember-fill" class="fill"></div></div>
+              <span id="ember-num">5</span>
+            </div>
+            <div class="meter-row" id="rival-row">
+              <span class="meter-label">Court</span>
+              <div class="bar" aria-hidden="true"><div id="rival-fill" class="fill"></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div id="cards" role="listbox" aria-label="Cards"></div>
+          <p id="hint">Arrows move · Hold Space to reach the other shelf · Down drops · 1–4 cards · F deploy · J jab</p>
+        </div>
+      </div>
+      <div id="overlay" hidden>
+        <div class="panel">
+          <h2 id="end-title"></h2>
+          <p id="end-text"></p>
+          <div class="end-actions">
+            <button id="retry" type="button">March again</button>
+            <button id="next" type="button">Next fault</button>
+            <button id="to-menu" type="button">Court menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="js/world.js"></script>
+    <script src="js/units.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/king.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/anim.js"></script>
+    <script src="js/looks.js"></script>
+    <script src="js/draw.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
