@@ -83,15 +83,43 @@ window.GF = window.GF || {};
     }
   }
 
+  function lerpColor(from, to, t) {
+    if (!(t > 0)) return from;
+    if (t >= 1) return to;
+    const an = parseInt(from.slice(1), 16);
+    const bn = parseInt(to.slice(1), 16);
+    const ar = (an >> 16) & 255;
+    const ag = (an >> 8) & 255;
+    const ab = an & 255;
+    const br = (bn >> 16) & 255;
+    const bg = (bn >> 8) & 255;
+    const bb = bn & 255;
+    const r = Math.round(ar + (br - ar) * t);
+    const g = Math.round(ag + (bg - ag) * t);
+    const b = Math.round(ab + (bb - ab) * t);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
   function drawBlocks(ctx, state) {
     for (let i = 0; i < state.blocks.length; i++) {
       const block = state.blocks[i];
       const lift = block.bump * 8;
       const y = block.y - lift;
-      ctx.fillStyle = block.cd > 0 ? "#24323a" : C.porcelain;
+      let shell = C.porcelain;
+      let gem = C.amber;
+      if (block.cd > 0) {
+        shell = "#24323a";
+        gem = "#1B2830";
+      } else if (typeof GF.cubePayout === "function") {
+        const payout = GF.cubePayout(state, block);
+        const heat = payout && typeof payout.t === "number" ? payout.t : 0;
+        shell = lerpColor(C.porcelain, C.amber, heat);
+        gem = lerpColor(C.amber, C.emberDeep, heat);
+      }
+      ctx.fillStyle = shell;
       roundRect(ctx, block.x, y, block.w, block.h, 4);
       ctx.fill();
-      ctx.fillStyle = block.cd > 0 ? "#1B2830" : C.amber;
+      ctx.fillStyle = gem;
       ctx.beginPath();
       ctx.moveTo(block.x + block.w / 2, y + 6);
       ctx.lineTo(block.x + block.w - 8, y + block.h / 2);

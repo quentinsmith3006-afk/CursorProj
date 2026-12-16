@@ -8,6 +8,8 @@ window.GF = window.GF || {};
     { id: "basalt", name: "Basalt", cost: 5, blurb: "Slow stone wall" },
   ];
 
+  GF.FIELD_CAP = 36;
+
   GF.ENEMY_COST = {
     brute: 5,
     hunter: 4,
@@ -25,8 +27,9 @@ window.GF = window.GF || {};
   };
 
   function packSize(id) {
-    if (id === "shardlings") return 3;
     if (id === "rats") return 4;
+    if (typeof GF.packOf === "function") return GF.packOf(id);
+    if (id === "shardlings") return 3;
     return 1;
   }
 
@@ -40,6 +43,7 @@ window.GF = window.GF || {};
       for (let i = 0; i < GF.CARDS.length; i++) {
         if (GF.CARDS[i].id === cardId) card = GF.CARDS[i];
       }
+      if (!card && typeof GF.cardById === "function") card = GF.cardById(cardId);
       if (!card) return false;
       cost = card.cost;
     } else {
@@ -51,7 +55,7 @@ window.GF = window.GF || {};
     for (let i = 0; i < state.units.length; i++) {
       if (state.units[i].team === team && state.units[i].hp > 0) alive++;
     }
-    if (alive + add > 20) return false;
+    if (alive + add > GF.FIELD_CAP) return false;
     const key = team === "player" ? "player" : "enemy";
     if (state.ember[key] + 1e-4 < cost) return false;
     const prefer = team === "player" ? -1 : 1;

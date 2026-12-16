@@ -13,7 +13,8 @@
           <h1>Glassfault</h1>
           <p class="lede">Ten faults. Win one, and the next shelf opens.</p>
           <div id="level-list"></div>
-          <p class="menu-hint">Arrows or A/D move · Hold Space, W, or Up to change shelves · Down or S drops · 1–4 cards · F deploy · J jab</p>
+          <div id="armory-host"></div>
+          <p class="menu-hint">Arrows or A/D move · Hold Space, W, or Up to change shelves · Down or S drops · 1–8 cards · F deploy · J jab · Armory equips up to 8 · U cube yield · I ember hold · O cube regen</p>
         </div>
       </div>
       <canvas id="view" width="960" height="540"></canvas>
@@ -37,11 +38,12 @@
               <span class="meter-label">Court</span>
               <div class="bar" aria-hidden="true"><div id="rival-fill" class="fill"></div></div>
             </div>
+            <div id="match-upgrades"></div>
           </div>
         </div>
         <div>
           <div id="cards" role="listbox" aria-label="Cards"></div>
-          <p id="hint">Arrows move · Hold Space to reach the other shelf · Down drops · 1–4 cards · F deploy · J jab</p>
+          <p id="hint">Arrows move · Hold Space to reach the other shelf · Down drops · 1–8 cards · F deploy · J jab · Armory equips up to 8 · U cube yield · I ember hold · O cube regen</p>
         </div>
       </div>
       <div id="overlay" hidden>
@@ -57,13 +59,17 @@
       </div>
     </div>
     <script src="js/world.js"></script>
+    <script src="js/roster.js"></script>
     <script src="js/units.js"></script>
+    <script src="js/bosses.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/king.js"></script>
     <script src="js/ai.js"></script>
     <script src="js/anim.js"></script>
     <script src="js/looks.js"></script>
     <script src="js/draw.js"></script>
+    <script src="js/matchup.js"></script>
+    <script src="js/shop.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

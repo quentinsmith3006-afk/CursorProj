@@ -175,11 +175,17 @@ body {
   color: var(--copper);
 }
 
+#match-upgrades {
+  pointer-events: auto;
+  margin-top: 8px;
+  max-width: 100%;
+}
+
 #cards {
   pointer-events: auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 6px;
 }
 
 #cards.deny {
@@ -188,6 +194,7 @@ body {
 
 .card {
   pointer-events: auto;
+  min-width: 0;
   text-align: left;
   color: var(--porcelain);
   background: rgba(27, 40, 48, 0.92);
@@ -208,6 +215,10 @@ body {
 
 .card .name {
   letter-spacing: 0.04em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .card .blurb {

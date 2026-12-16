@@ -102,6 +102,184 @@ window.GF = window.GF || {};
       auraDmg: 1.34,
       auraSpeed: 1.18,
     },
+    cinderMotes: {
+      w: 14,
+      h: 12,
+      hp: 14,
+      dmg: 5,
+      speed: 190,
+      range: 12,
+      cd: 0.36,
+      floatY: 0,
+    },
+    glassLances: {
+      w: 18,
+      h: 28,
+      hp: 40,
+      dmg: 14,
+      speed: 100,
+      range: 52,
+      cd: 0.7,
+      floatY: 0,
+    },
+    kilnWhelp: {
+      w: 22,
+      h: 20,
+      hp: 50,
+      dmg: 8,
+      speed: 60,
+      range: 160,
+      cd: 1.1,
+      floatY: 0,
+      ranged: true,
+      shotSpeed: 280,
+      burn: true,
+      burnDps: 5,
+      burnTime: 2.2,
+    },
+    shelfMite: {
+      w: 14,
+      h: 12,
+      hp: 22,
+      dmg: 6,
+      speed: 170,
+      range: 14,
+      cd: 0.4,
+      floatY: 0,
+      leaps: true,
+    },
+    mirrorAcolyte: {
+      w: 22,
+      h: 32,
+      hp: 90,
+      dmg: 10,
+      speed: 70,
+      range: 24,
+      cd: 0.9,
+      floatY: 0,
+      thorns: 0.4,
+    },
+    choirBell: {
+      w: 20,
+      h: 36,
+      hp: 80,
+      dmg: 6,
+      speed: 50,
+      range: 20,
+      cd: 1.1,
+      floatY: 0,
+      slowAura: 150,
+      slowMul: 0.62,
+    },
+    emberNurse: {
+      w: 20,
+      h: 28,
+      hp: 70,
+      dmg: 4,
+      speed: 68,
+      range: 18,
+      cd: 1.0,
+      floatY: 0,
+      healAura: 140,
+      healRate: 8,
+      hurtLock: 0.6,
+    },
+    faultMiner: {
+      w: 24,
+      h: 22,
+      hp: 55,
+      dmg: 9,
+      speed: 80,
+      range: 22,
+      cd: 0.85,
+      floatY: 0,
+      deathEmber: 3,
+    },
+    copperRam: {
+      w: 28,
+      h: 30,
+      hp: 140,
+      dmg: 18,
+      speed: 130,
+      range: 28,
+      cd: 0.8,
+      floatY: 0,
+      charge: true,
+      chargeMul: 2,
+      chargeSpeed: 45,
+    },
+    prismSnare: {
+      w: 20,
+      h: 22,
+      hp: 48,
+      dmg: 6,
+      speed: 72,
+      range: 200,
+      cd: 1.15,
+      floatY: 0,
+      ranged: true,
+      shotSpeed: 300,
+      shotSlow: 0.55,
+      shotSlowTime: 1.4,
+    },
+    ashColossus: {
+      w: 48,
+      h: 44,
+      hp: 520,
+      dmg: 34,
+      speed: 38,
+      range: 40,
+      cd: 1.2,
+      floatY: 0,
+    },
+    galeWisp: {
+      w: 18,
+      h: 18,
+      hp: 40,
+      dmg: 7,
+      speed: 150,
+      range: 200,
+      cd: 0.7,
+      floatY: 20,
+      ranged: true,
+      shotSpeed: 380,
+    },
+    graveChorus: {
+      w: 24,
+      h: 30,
+      hp: 100,
+      dmg: 11,
+      speed: 64,
+      range: 26,
+      cd: 0.95,
+      floatY: 0,
+      deathSpawn: "cinderMotes",
+      deathSpawnN: 3,
+    },
+    crownThief: {
+      w: 16,
+      h: 24,
+      hp: 36,
+      dmg: 8,
+      speed: 175,
+      range: 16,
+      cd: 0.45,
+      floatY: 0,
+      sieges: true,
+    },
+    twinShards: {
+      w: 16,
+      h: 16,
+      hp: 34,
+      dmg: 9,
+      speed: 140,
+      range: 16,
+      cd: 0.5,
+      floatY: 0,
+      packFury: true,
+      packFuryRange: 48,
+      packFuryMul: 0.7,
+    },
   };
 
   function stat(level, key, fallback) {
@@ -197,8 +375,9 @@ window.GF = window.GF || {};
     if (!def) return;
     let n = 1;
     if (count == null) {
-      if (id === "shardlings") n = 3;
-      else if (id === "rats") n = 4;
+      if (id === "rats") n = 4;
+      else if (typeof GF.packOf === "function") n = GF.packOf(id);
+      else if (id === "shardlings") n = 3;
     } else n = count;
     const back = team === "player" ? -1 : 1;
     let hp = def.hp;
@@ -242,9 +421,42 @@ window.GF = window.GF || {};
         aura: def.aura || 0,
         auraDmg: def.auraDmg || 1.34,
         auraSpeed: def.auraSpeed || 1.18,
+        burn: !!def.burn,
+        burnDps: def.burnDps || 0,
+        burnTime: def.burnTime || 0,
+        burning: 0,
+        burnT: 0,
+        leaps: !!def.leaps,
+        thorns: def.thorns || 0,
+        slowAura: def.slowAura || 0,
+        auraSlow: def.slowMul || 0.62,
+        healAura: def.healAura || 0,
+        healRate: def.healRate || 0,
+        hurtLock: 0,
+        hurtLockTime: def.hurtLock || 0.6,
+        deathEmber: def.deathEmber || 0,
+        deathSpawn: def.deathSpawn || "",
+        deathSpawnN: def.deathSpawnN || 0,
+        charge: !!def.charge,
+        charged: !!def.charge,
+        chargeMul: def.chargeMul || 2,
+        chargeSpeed: def.chargeSpeed != null ? def.chargeSpeed : 45,
+        shotSlow: def.shotSlow || 0,
+        shotSlowTime: def.shotSlowTime || 0,
+        slowMul: 1,
+        slowT: 0,
+        sieges: !!def.sieges,
+        packFury: !!def.packFury,
+        packFuryRange: def.packFuryRange || 48,
+        packFuryMul: def.packFuryMul || 0.7,
         buffed: 0,
         leaping: false,
-        leapCd: id === "hunter" ? 0.7 + Math.random() * 0.8 : 2.4 + Math.random() * 1.2,
+        leapCd:
+          id === "hunter"
+            ? 0.7 + Math.random() * 0.8
+            : def.leaps
+              ? 1.1 + Math.random() * 0.6
+              : 2.4 + Math.random() * 1.2,
         leapFrom: shelf,
         vy: 0,
         flash: 0,
@@ -371,7 +583,66 @@ window.GF = window.GF || {};
     return dx <= (a.range || 0) + 1;
   };
 
-  GF.hurt = function (state, ent, amount, fromX) {
+  function applyBurn(ent, dps, time) {
+    if (!ent || dps <= 0 || time <= 0 || ent.hp <= 0 || ent.isKing) return;
+    if (!(ent.burnT > 0) || dps > (ent.burning || 0)) ent.burning = dps;
+    if (!(ent.burnT > 0) || time > ent.burnT) ent.burnT = time;
+  }
+
+  function applySlow(ent, mul, time) {
+    if (!ent || !(mul > 0) || time <= 0 || ent.hp <= 0 || ent.isKing) return;
+    if (!(ent.slowT > 0) || mul < ent.slowMul) ent.slowMul = mul;
+    if (!(ent.slowT > 0) || time > ent.slowT) ent.slowT = time;
+  }
+
+  function grantDeathEmber(state, unit) {
+    const amount = unit.deathEmber || 0;
+    if (amount <= 0 || !state.ember) return;
+    let cap = 10;
+    if (typeof GF.emberCap === "function") {
+      const got = GF.emberCap(state);
+      if (typeof got === "number") cap = got;
+    }
+    const next = (state.ember.player || 0) + amount;
+    state.ember.player = next > cap ? cap : next;
+    GF.floater(state, unit.x + unit.w / 2, unit.y - 6, "+" + amount, GF.COLORS.amber);
+  }
+
+  function spawnOnDeath(state, unit) {
+    const kind = unit.deathSpawn;
+    const n = unit.deathSpawnN || 0;
+    if (!kind || n <= 0) return;
+    GF.spawnTroop(state, kind, unit.team, unit.shelf, unit.x, n);
+    GF.floater(state, unit.x + unit.w / 2, unit.y - 10, "Arise", GF.COLORS.amber);
+  }
+
+  function resolveDeath(state, ent) {
+    if (!ent || ent.died || ent.hp > 0) return;
+    ent.died = true;
+    if (ent.boss) {
+      GF.floater(state, ent.x + ent.w / 2, ent.y - 6, "Fallen", GF.COLORS.porcelain);
+    }
+    if (ent.deathEmber) grantDeathEmber(state, ent);
+    if (ent.deathSpawn) spawnOnDeath(state, ent);
+  }
+
+  function nearestThornFoe(state, victim) {
+    let best = null;
+    let bestD = Infinity;
+    const ax = victim.x + victim.w / 2;
+    for (let i = 0; i < state.units.length; i++) {
+      const other = state.units[i];
+      if (other === victim || other.team === victim.team || other.hp <= 0 || other.leaping) continue;
+      if (victim.shelf !== "both" && other.shelf !== victim.shelf) continue;
+      const d = Math.abs(other.x + other.w / 2 - ax);
+      if (d > 40 || d >= bestD) continue;
+      bestD = d;
+      best = other;
+    }
+    return best;
+  }
+
+  GF.hurt = function (state, ent, amount, fromX, melee) {
     if (!ent || ent.hp <= 0) return;
     let dealt = amount;
     if (ent.shield && fromX != null) {
@@ -382,11 +653,19 @@ window.GF = window.GF || {};
     ent.hp -= dealt;
     if (ent.hp < 0) ent.hp = 0;
     ent.flash = 0.12;
+    if (ent.healAura) ent.hurtLock = ent.hurtLockTime || 0.6;
     const color = ent.team === "player" ? GF.COLORS.glass : GF.COLORS.copper;
     const bits = ent.hp <= 0 ? (ent.boss ? 20 : 12) : 5;
     GF.burst(state, ent.x + ent.w / 2, ent.y + ent.h * 0.4, color, bits);
-    if (ent.hp <= 0 && ent.boss) {
-      GF.floater(state, ent.x + ent.w / 2, ent.y - 6, "Fallen", GF.COLORS.porcelain);
+    if (ent.hp <= 0) resolveDeath(state, ent);
+    if (melee && fromX != null && ent.thorns && !state.thornsLock) {
+      const foe = nearestThornFoe(state, ent);
+      const back = Math.round(amount * ent.thorns);
+      if (foe && back > 0) {
+        state.thornsLock = true;
+        GF.hurt(state, foe, back, ent.x + ent.w / 2, false);
+        state.thornsLock = false;
+      }
     }
   };
 
@@ -448,18 +727,16 @@ window.GF = window.GF || {};
   }
 
   function chooseGoal(state, unit) {
-    if (unit.hunts) {
+    const towers = enemyTowers(state, unit);
+    if (unit.sieges && unit.team === "player") {
+      if (towers.length) return nearest(unit, towers);
+    }
+    const foes = livingFoes(state, unit);
+    if (foes.length) return nearest(unit, foes);
+    if (unit.team !== "player") {
       const king = kingGoal(state, unit);
       if (king) return king;
     }
-    const foes = livingFoes(state, unit);
-    const heralds = [];
-    for (let i = 0; i < foes.length; i++) {
-      if (foes[i].kind === "herald") heralds.push(foes[i]);
-    }
-    if (heralds.length) return nearest(unit, heralds);
-    if (foes.length) return nearest(unit, foes);
-    const towers = enemyTowers(state, unit);
     if (towers.length) return nearest(unit, towers);
     return null;
   }
@@ -484,13 +761,30 @@ window.GF = window.GF || {};
     glue(state, unit);
   }
 
-  function desiredLeapShelf(state, unit) {
-    const king = state.king;
-    if (king && king.hearts > 0) {
-      if (king.shelf === unit.shelf) return null;
-      return king.shelf;
+  GF.goalShelf = function (state, unit) {
+    let best = null;
+    let bestD = Infinity;
+    const ax = centerOf(unit);
+    for (let i = 0; i < state.units.length; i++) {
+      const other = state.units[i];
+      if (other.team !== "player" || other.hp <= 0) continue;
+      if (other.shelf !== 0 && other.shelf !== 1) continue;
+      const d = Math.abs(centerOf(other) - ax);
+      if (d < bestD) {
+        bestD = d;
+        best = other;
+      }
     }
-    return unit.shelf === 0 ? 1 : 0;
+    if (best) return best.shelf;
+    const king = state.king;
+    if (king && king.hearts > 0 && (king.shelf === 0 || king.shelf === 1)) return king.shelf;
+    return null;
+  };
+
+  function desiredLeapShelf(state, unit) {
+    const shelf = GF.goalShelf(state, unit);
+    if (shelf == null || shelf === unit.shelf) return null;
+    return shelf;
   }
 
   function leapPhysics(state, unit, dt) {
@@ -539,6 +833,10 @@ window.GF = window.GF || {};
       team: attacker.team,
       shelf: shelf,
       life: 2.4,
+      burn: attacker.burn ? attacker.burnDps || 0 : 0,
+      burnTime: attacker.burn ? attacker.burnTime || 0 : 0,
+      slow: attacker.shotSlow || 0,
+      slowTime: attacker.shotSlowTime || 0,
     });
   };
 
@@ -715,6 +1013,7 @@ window.GF = window.GF || {};
       if (unit.cds[name] == null) unit.cds[name] = 1;
       unit.cds[name] -= dt;
     }
+    if (typeof GF.bossSpecial === "function" && GF.bossSpecial(state, unit, dt)) return true;
     for (let i = 0; i < order.length; i++) {
       const name = order[i];
       if (name === "banner") continue;
@@ -766,7 +1065,7 @@ window.GF = window.GF || {};
       if (unit.attackCd <= 0) {
         const shelf = typeof target.shelf === "number" ? target.shelf : unit.shelf;
         launchLob(state, unit, centerOf(target), shelf, unit.dmg);
-        unit.attackCd = unit.cd;
+        unit.attackCd = attackCooldown(state, unit);
         unit.swing = 0.18;
         unit.dir = centerOf(target) >= centerOf(unit) ? 1 : -1;
       }
@@ -775,18 +1074,46 @@ window.GF = window.GF || {};
     walkToward(state, unit, target, dt);
   }
 
-  function strike(state, attacker, target) {
-    attacker.swing = 0.16;
-    if (target.isKing) {
-      GF.hurtKing(state);
-      return;
+  function twinBeside(state, unit) {
+    if (!unit.packFury) return false;
+    const ax = centerOf(unit);
+    const reach = unit.packFuryRange || 48;
+    for (let i = 0; i < state.units.length; i++) {
+      const other = state.units[i];
+      if (other === unit || other.kind !== unit.kind || other.team !== unit.team) continue;
+      if (other.hp <= 0 || other.shelf !== unit.shelf) continue;
+      if (Math.abs(centerOf(other) - ax) <= reach) return true;
     }
-    if (attacker.ranged) GF.shoot(state, attacker, target);
-    else GF.hurt(state, target, attacker.dmg, centerOf(attacker));
+    return false;
   }
 
-  function updateHeraldLeap(state, unit, dt) {
-    if (unit.kind !== "herald") return false;
+  function attackCooldown(state, unit) {
+    let cd = unit.cd;
+    if (twinBeside(state, unit)) cd *= unit.packFuryMul || 0.7;
+    return cd;
+  }
+
+  function strike(state, attacker, target) {
+    attacker.swing = 0.16;
+    let dmg = attacker.dmg;
+    const charging = !!(attacker.charge && attacker.charged);
+    if (charging) dmg *= attacker.chargeMul || 2;
+    if (target.isKing) GF.hurtKing(state);
+    else if (attacker.ranged) GF.shoot(state, attacker, target);
+    else {
+      GF.hurt(state, target, dmg, centerOf(attacker), true);
+      if (attacker.burn) applyBurn(target, attacker.burnDps, attacker.burnTime);
+    }
+    if (charging) {
+      attacker.charged = false;
+      attacker.baseSpeed = attacker.chargeSpeed != null ? attacker.chargeSpeed : 45;
+      attacker.speed = attacker.baseSpeed;
+    }
+  }
+
+  function updateShelfLeap(state, unit, dt) {
+    if (unit.kind === "hunter") return false;
+    if (unit.kind !== "herald" && !unit.leaps) return false;
     if (unit.leaping) return leapPhysics(state, unit, dt);
     unit.leapCd -= dt;
     if (unit.leapCd > 0) return false;
@@ -818,7 +1145,7 @@ window.GF = window.GF || {};
     return true;
   }
 
-  function applyAuras(state) {
+  function applyAuras(state, dt) {
     for (let i = 0; i < state.units.length; i++) {
       const unit = state.units[i];
       if (unit.baseDmg == null) continue;
@@ -840,6 +1167,45 @@ window.GF = window.GF || {};
         unit.buffed = 0.25;
       }
     }
+    for (let i = 0; i < state.units.length; i++) {
+      const bell = state.units[i];
+      if (!bell.slowAura || bell.hp <= 0) continue;
+      const bx = centerOf(bell);
+      const mul = bell.auraSlow || 0.62;
+      for (let j = 0; j < state.units.length; j++) {
+        const unit = state.units[j];
+        if (unit.team === bell.team || unit.hp <= 0) continue;
+        if (unit.shelf !== bell.shelf) continue;
+        if (unit.baseSpeed == null) continue;
+        if (Math.abs(centerOf(unit) - bx) > bell.slowAura) continue;
+        unit.speed *= mul;
+      }
+    }
+    for (let i = 0; i < state.units.length; i++) {
+      const unit = state.units[i];
+      if (unit.slowT > 0 && unit.baseSpeed != null) unit.speed *= unit.slowMul || 1;
+    }
+    if (!dt) return;
+    for (let i = 0; i < state.units.length; i++) {
+      const nurse = state.units[i];
+      if (!nurse.healAura || nurse.hp <= 0) continue;
+      if (nurse.flash > 0 || nurse.hurtLock > 0) continue;
+      let ally = null;
+      let bestD = Infinity;
+      const nx = centerOf(nurse);
+      for (let j = 0; j < state.units.length; j++) {
+        const unit = state.units[j];
+        if (unit === nurse || unit.team !== nurse.team || unit.hp <= 0) continue;
+        if (unit.shelf !== nurse.shelf) continue;
+        const d = Math.abs(centerOf(unit) - nx);
+        if (d > nurse.healAura || d >= bestD) continue;
+        bestD = d;
+        ally = unit;
+      }
+      if (!ally || ally.hp >= ally.maxHp) continue;
+      ally.hp += (nurse.healRate || 8) * dt;
+      if (ally.hp > ally.maxHp) ally.hp = ally.maxHp;
+    }
   }
 
   GF.updateUnits = function (state, dt) {
@@ -847,7 +1213,7 @@ window.GF = window.GF || {};
       const unit = state.units[i];
       if (unit.buffed) unit.buffed = Math.max(0, unit.buffed - dt);
     }
-    applyAuras(state);
+    applyAuras(state, dt);
 
     for (let i = 0; i < state.units.length; i++) {
       const unit = state.units[i];
@@ -855,8 +1221,22 @@ window.GF = window.GF || {};
       unit.flash = Math.max(0, unit.flash - dt);
       unit.swing = Math.max(0, unit.swing - dt);
       unit.attackCd = Math.max(0, unit.attackCd - dt);
+      if (unit.hurtLock) unit.hurtLock = Math.max(0, unit.hurtLock - dt);
+      if (unit.slowT) unit.slowT = Math.max(0, unit.slowT - dt);
+      if (unit.burnT > 0) {
+        unit.burnT = Math.max(0, unit.burnT - dt);
+        unit.hp -= (unit.burning || 0) * dt;
+        if (unit.burnT <= 0) unit.burning = 0;
+        if (unit.hp <= 0) {
+          unit.hp = 0;
+          const color = unit.team === "player" ? GF.COLORS.glass : GF.COLORS.copper;
+          GF.burst(state, unit.x + unit.w / 2, unit.y + unit.h * 0.4, color, 12);
+          resolveDeath(state, unit);
+          continue;
+        }
+      }
       if (unit.boss && updateBoss(state, unit, dt)) continue;
-      if (updateHeraldLeap(state, unit, dt)) continue;
+      if (updateShelfLeap(state, unit, dt)) continue;
       if (updateHunterLeap(state, unit, dt)) continue;
       if (unit.lobs) {
         updateMortar(state, unit, dt);
@@ -872,7 +1252,7 @@ window.GF = window.GF || {};
         glue(state, unit);
         if (unit.attackCd <= 0) {
           strike(state, unit, goal);
-          unit.attackCd = unit.cd;
+          unit.attackCd = attackCooldown(state, unit);
         }
       } else {
         walkToward(state, unit, goal, dt);
@@ -882,6 +1262,12 @@ window.GF = window.GF || {};
     for (let i = 0; i < state.towers.length; i++) {
       const tower = state.towers[i];
       tower.flash = Math.max(0, tower.flash - dt);
+      if (tower.burnT > 0 && tower.hp > 0) {
+        tower.burnT = Math.max(0, tower.burnT - dt);
+        tower.hp -= (tower.burning || 0) * dt;
+        if (tower.burnT <= 0) tower.burning = 0;
+        if (tower.hp < 0) tower.hp = 0;
+      }
       if (tower.hp <= 0 || tower.dmg <= 0) continue;
       tower.attackCd -= dt;
       const probe = {
@@ -990,7 +1376,11 @@ window.GF = window.GF || {};
 
       if (hit) {
         if (hit === king) GF.hurtKing(state);
-        else GF.hurt(state, hit, shot.dmg, shot.x + shot.w / 2);
+        else {
+          GF.hurt(state, hit, shot.dmg, shot.x + shot.w / 2);
+          if (hit.hp > 0 && shot.burn) applyBurn(hit, shot.burn, shot.burnTime);
+          if (hit.hp > 0 && shot.slow) applySlow(hit, shot.slow, shot.slowTime);
+        }
         continue;
       }
       keep.push(shot);

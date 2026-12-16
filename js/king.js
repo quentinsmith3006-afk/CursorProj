@@ -116,11 +116,16 @@ window.GF = window.GF || {};
       if (prevY < bottom - 2) continue;
       if (king.y > bottom) continue;
       if (king.y < block.y - 12) continue;
-      block.cd = 5;
-      block.bump = 1;
-      state.ember.player = Math.min(10, state.ember.player + 2);
+      let gained = 2;
+      if (typeof GF.grantCube === "function") {
+        gained = GF.grantCube(state, block).ember;
+      } else {
+        block.cd = 5;
+        block.bump = 1;
+        state.ember.player = Math.min(10, state.ember.player + 2);
+      }
       king.vy = 160;
-      GF.floater(state, block.x, block.y - 8, "+2");
+      GF.floater(state, block.x, block.y - 8, "+" + gained);
       GF.burst(state, block.x + block.w / 2, block.y, GF.COLORS.amber, 8);
     }
   }

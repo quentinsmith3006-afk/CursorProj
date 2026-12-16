@@ -127,6 +127,28 @@ window.GF = window.GF || {};
     }
 
     if (entity.kind === "herald") rot += Math.sin(time * 2.4 + phase) * 0.05;
+    if ((entity.kind === "cinderMotes" || entity.kind === "shelfMite") && !air && moving) {
+      const quick = Math.sin(time * 22 + phase);
+      y += quick * 1.35;
+      rot += quick * 0.04 * face;
+    }
+    if (entity.kind === "ashColossus" || entity.mark === "titan") {
+      if (y < 0) y *= 0.42;
+      scaleY -= 0.04;
+      scaleX += 0.028;
+      if (land > 0) {
+        const planted = Math.sin((land / 0.13) * Math.PI);
+        scaleY -= 0.055 * planted;
+        scaleX += 0.04 * planted;
+      }
+    }
+    if (entity.kind === "galeWisp" || entity.kind === "kilnWhelp") {
+      y -= 0.7 + Math.sin(time * 2.2 + phase) * 0.85;
+    }
+    if (entity.kind === "choirBell" || entity.mark === "bell") {
+      rot += Math.sin(time * 1.65 + phase) * 0.055;
+    }
+    if (entity.kind === "glassLances" && moving) rot += face * 0.06;
 
     if (land > 0) {
       const squash = Math.sin((land / 0.13) * Math.PI);

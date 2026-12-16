@@ -29,14 +29,26 @@ window.GF = window.GF || {};
     if (cleared) unlocked = 10;
     const next = { unlocked: unlocked, cleared: cleared };
     try {
+      const raw = localStorage.getItem(GF.SAVE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          const keys = Object.keys(data);
+          for (let i = 0; i < keys.length; i++) {
+            if (keys[i] === "unlocked" || keys[i] === "cleared") continue;
+            next[keys[i]] = data[keys[i]];
+          }
+        }
+      }
       localStorage.setItem(GF.SAVE_KEY, JSON.stringify(next));
     } catch (err) {
       /* storage unavailable */
     }
-    return next;
+    return { unlocked: unlocked, cleared: cleared };
   };
 
   GF.createMatch = function (levelNumber) {
+    if (typeof GF.applyLoadout === "function") GF.applyLoadout();
     const count = GF.LEVELS.length;
     let index = levelNumber || 1;
     if (index < 1 || index > count) index = 1;
@@ -93,7 +105,9 @@ window.GF = window.GF || {};
     state.time += dt;
     const surge = state.time >= 60 ? 2 : 1;
     const rate = surge / 2.8;
-    state.ember.player = Math.min(10, state.ember.player + rate * dt);
+    if (typeof GF.ensureEconomy === "function") GF.ensureEconomy(state);
+    const emberCap = typeof GF.emberCap === "function" ? GF.emberCap(state) : 10;
+    state.ember.player = Math.min(emberCap, state.ember.player + rate * dt);
     state.ember.enemy = Math.min(10, state.ember.enemy + rate * (state.emberMul || 1) * dt);
 
     GF.updatePlatforms(state, dt);
@@ -109,7 +123,9 @@ window.GF = window.GF || {};
     const heart = state.towers.find(function (tower) {
       return tower.kind === "monolith";
     });
-    if (
+    if (typeof GF.maybeSpawnBosses === "function") {
+      GF.maybeSpawnBosses(state);
+    } else if (
       crown &&
       crown.hp > 0 &&
       !state.bossSpawned &&
@@ -131,6 +147,7 @@ window.GF = window.GF || {};
     if (state.status === "won" && !state.saved) {
       state.saved = true;
       if (GF.recordWin) GF.recordWin(state.levelIndex);
+      if (typeof GF.awardCullet === "function") GF.awardCullet(state.levelIndex);
     }
 
     const look = state.king.x + state.king.w * 0.5 - GF.WORLD.viewW * 0.4 + state.king.facing * 48;
@@ -244,6 +261,44 @@ window.GF = window.GF || {};
       const focus =
         levelList.querySelector(".level-btn.current") || levelList.querySelector(".level-btn.open");
       if (focus) focus.focus();
+      const armoryHost = document.getElementById("armory-host");
+      if (armoryHost && typeof GF.mountArmory === "function") GF.mountArmory(armoryHost);
+    }
+
+    function renderHand() {
+      cardsEl.replaceChildren();
+      buttons.length = 0;
+      const cards = GF.CARDS || [];
+      const count = Math.min(8, cards.length);
+      for (let i = 0; i < count; i++) {
+        const card = cards[i];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "card";
+        button.setAttribute("data-cost", String(card.cost));
+        const key = document.createElement("span");
+        key.className = "key";
+        key.textContent = String(i + 1);
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = card.name;
+        const cost = document.createElement("span");
+        cost.className = "cost";
+        cost.textContent = String(card.cost);
+        const blurb = document.createElement("span");
+        blurb.className = "blurb";
+        blurb.textContent = card.blurb || "";
+        button.appendChild(key);
+        button.appendChild(name);
+        button.appendChild(cost);
+        button.appendChild(blurb);
+        button.addEventListener("click", function () {
+          input.card = i;
+        });
+        cardsEl.appendChild(button);
+        buttons.push(button);
+      }
+      if (match && match.selected >= buttons.length) match.selected = 0;
     }
 
     function showMenu() {
@@ -252,13 +307,16 @@ window.GF = window.GF || {};
       overlay.hidden = true;
       match = null;
       resetInput();
+      if (typeof GF.applyLoadout === "function") GF.applyLoadout();
       renderMenu();
+      renderHand();
     }
 
     function startLevel(n) {
       const progress = GF.readProgress();
       if (n < 1 || n > GF.LEVELS.length || n > progress.unlocked) return;
       match = GF.createMatch(n);
+      renderHand();
       screen = "play";
       stage.className = "play";
       overlay.hidden = true;
@@ -282,16 +340,19 @@ window.GF = window.GF || {};
         bossLineEl.hidden = !boss;
         if (boss) bossLineEl.textContent = boss.name;
       }
-      const playerEmber = Math.max(0, Math.min(10, match.ember.player));
+      const emberCap = typeof GF.emberCap === "function" ? GF.emberCap(match) : 10;
+      const playerEmber = Math.max(0, Math.min(emberCap, match.ember.player));
       const rivalEmber = Math.max(0, Math.min(10, match.ember.enemy));
-      emberFill.style.width = playerEmber * 10 + "%";
-      rivalFill.style.width = rivalEmber * 10 + "%";
+      const span = emberCap > 0 ? emberCap : 10;
+      emberFill.style.width = (playerEmber / span) * 100 + "%";
+      rivalFill.style.width = (rivalEmber / 10) * 100 + "%";
       emberNum.textContent = String(Math.floor(playerEmber));
       surgeEl.hidden = match.time < 60;
       cardsEl.classList.toggle("deny", match.deny > 0);
       for (let i = 0; i < buttons.length; i++) {
+        const cost = Number(buttons[i].getAttribute("data-cost"));
         buttons[i].classList.toggle("selected", i === match.selected);
-        buttons[i].classList.toggle("broke", match.ember.player + 1e-4 < GF.CARDS[i].cost);
+        buttons[i].classList.toggle("broke", match.ember.player + 1e-4 < cost);
       }
 
       if (match.status === "playing") {
@@ -328,28 +389,6 @@ window.GF = window.GF || {};
         }
         overlay.hidden = false;
       }
-    }
-
-    for (let i = 0; i < GF.CARDS.length; i++) {
-      const card = GF.CARDS[i];
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "card";
-      button.innerHTML =
-        '<span class="key">' +
-        (i + 1) +
-        '</span><span class="name">' +
-        card.name +
-        '</span><span class="cost">' +
-        card.cost +
-        '</span><span class="blurb">' +
-        card.blurb +
-        "</span>";
-      button.addEventListener("click", function () {
-        input.card = i;
-      });
-      cardsEl.appendChild(button);
-      buttons.push(button);
     }
 
     retryBtn.addEventListener("click", function () {
@@ -405,16 +444,28 @@ window.GF = window.GF || {};
           event.preventDefault();
           break;
         case "Digit1":
-          input.card = 0;
-          break;
         case "Digit2":
-          input.card = 1;
-          break;
         case "Digit3":
-          input.card = 2;
-          break;
         case "Digit4":
-          input.card = 3;
+        case "Digit5":
+        case "Digit6":
+        case "Digit7":
+        case "Digit8": {
+          const index = Number(event.code.slice(5)) - 1;
+          if (index >= 0 && index < 8 && GF.CARDS && index < GF.CARDS.length) input.card = index;
+          break;
+        }
+        case "KeyU":
+          if (typeof GF.buyMatchUpgrade === "function") GF.buyMatchUpgrade(match, "yield");
+          event.preventDefault();
+          break;
+        case "KeyI":
+          if (typeof GF.buyMatchUpgrade === "function") GF.buyMatchUpgrade(match, "hold");
+          event.preventDefault();
+          break;
+        case "KeyO":
+          if (typeof GF.buyMatchUpgrade === "function") GF.buyMatchUpgrade(match, "regen");
+          event.preventDefault();
           break;
         default:
           break;
@@ -476,8 +527,14 @@ window.GF = window.GF || {};
       requestAnimationFrame(frame);
     }
 
-    stage.className = "menu";
-    renderMenu();
+    const upgradeHost = document.getElementById("match-upgrades");
+    if (upgradeHost && typeof GF.mountMatchUpgrades === "function") {
+      GF.mountMatchUpgrades(upgradeHost, function () {
+        return match;
+      });
+    }
+
+    showMenu();
     requestAnimationFrame(frame);
   }
 
